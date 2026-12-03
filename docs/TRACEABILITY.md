@@ -8,8 +8,7 @@
 | FR-4 Score + denominator on date | scores.py | | not started |
 | FR-5 Growth view | growth.py | | not started |
 | FR-6 Cited candidate evidence | evidence.py, tagging.py | | out of scope |
-| FR-7 Approval gate | approval.py | | not started |
-Gate blocks unconfirmed AI skill tags (changed from provisional name matches, since FR-3 is out)
+| FR-7 Approval gate | approval.py | | not started — gates unconfirmed AI skill tags (changed from name matches; FR-3 out) |
 | NFR-1 Access control (partial) | app.py | | not started |
 | NFR-2 No names sent to AI | tagging.py | | not started |
 | NFR-4 Evidence traceable | evidence.py | | not started |
