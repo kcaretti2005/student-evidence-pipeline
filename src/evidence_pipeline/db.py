@@ -22,6 +22,17 @@ def init_db(conn):
             note_id     INTEGER NOT NULL REFERENCES notes(id),
             student_id  INTEGER NOT NULL REFERENCES students(id)
         );
+        
+        -- FR-4: each score keeps the denominator that was in effect on its date
+        -- (e.g. "count to 20" in fall, "count to 100" in spring).
+        CREATE TABLE IF NOT EXISTS scores (
+            id           INTEGER PRIMARY KEY,
+            student_id   INTEGER NOT NULL REFERENCES students(id),
+            skill        TEXT NOT NULL,
+            score        INTEGER NOT NULL,
+            denominator  INTEGER NOT NULL,
+            recorded_on  TEXT NOT NULL   -- ISO date, e.g. "2026-09-15"
+        );
     """)
 
 
