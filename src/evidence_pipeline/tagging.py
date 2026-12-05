@@ -1,1 +1,69 @@
-"""The one AI step: skill tagging. NFR-2: send only de-identified text plus a student reference ID."""
+"""The one AI step: suggest skill tags for one entry.
+
+NFR-2: the model never sees a student name. Every roster name in the note is replaced
+with a reference ID (e.g. "S1") before anything leaves the machine.
+Every tag the model suggests is stored as 'unconfirmed' until the teacher reviews it (FR-7).
+"""
+import re
+
+SKILLS = [
+    "counting",
+    "letter recognition",
+    "phonics",
+    "writing",
+    "fine motor",
+    "social-emotional",
+]
+
+
+def deidentify(text, students):
+    """Replace every roster name with its reference ID, e.g. 'Ava' -> 'S1'."""
+    for student_id, name in students:
+        text = re.sub(rf"\b{re.escape(name)}\b", f"S{student_id}", text)
+    return text
+
+
+def build_prompt(note_text, student_ref):
+    return (
+        "You tag kindergarten classroom notes with skills.\n"
+        f"Allowed skills: {', '.join(SKILLS)}.\n"
+        f"Which allowed skills does this note show evidence of for student {student_ref}?\n"
+        "Reply with a comma-separated list of allowed skills only, or 'none'.\n\n"
+        f"Note: {note_text}"
+    )
+
+
+def parse_skills(reply):
+    """Keep only skills from the allowed list; anything else the model says is dropped."""
+    found = [part.strip().lower() for part in reply.split(",")]
+    return [skill for skill in SKILLS if skill in found]
+
+
+def call_claude(prompt):
+    import anthropic  # imported here so tests never need an API key
+
+    client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+    message = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=100,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return message.content[0].text
+
+
+def tag_entry(conn, entry_id, model=call_claude):
+    note_text, student_id = conn.execute(
+        """SELECT notes.text, entries.student_id
+           FROM entries JOIN notes ON notes.id = entries.note_id
+           WHERE entries.id = ?""",
+        (entry_id,),
+    ).fetchone()
+    students = conn.execute("SELECT id, name FROM students").fetchall()
+
+    prompt = build_prompt(deidentify(note_text, students), f"S{student_id}")
+    skills = parse_skills(model(prompt))
+
+    for skill in skills:
+        conn.execute("INSERT INTO tags (entry_id, skill) VALUES (?, ?)", (entry_id, skill))
+    conn.commit()
+    return skills

@@ -33,6 +33,25 @@ def init_db(conn):
             denominator  INTEGER NOT NULL,
             recorded_on  TEXT NOT NULL   -- ISO date, e.g. "2026-09-15"
         );
+        
+        -- The one AI step: a suggested skill for one entry. Starts 'unconfirmed';
+        -- only the teacher can move it to 'confirmed' or 'rejected' (FR-7).
+        CREATE TABLE IF NOT EXISTS tags (
+            id            INTEGER PRIMARY KEY,
+            entry_id      INTEGER NOT NULL REFERENCES entries(id),
+            skill         TEXT NOT NULL,
+            status        TEXT NOT NULL DEFAULT 'unconfirmed',
+            reviewed_by   TEXT,
+            reviewed_at   TEXT
+        );
+
+        -- FR-7: who approved a student's evidence, and when.
+        CREATE TABLE IF NOT EXISTS approvals (
+            id           INTEGER PRIMARY KEY,
+            student_id   INTEGER NOT NULL REFERENCES students(id),
+            approved_by  TEXT NOT NULL,
+            approved_at  TEXT NOT NULL
+        );
     """)
 
 
