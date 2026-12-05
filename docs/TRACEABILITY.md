@@ -5,7 +5,8 @@
 | FR-1 Capture note, store unaltered | capture.py | tests/test_fr1_capture.py | passing |
 | FR-2 Split note per student | split.py | tests/test_fr2_split.py | passing — unknown names leave note unfiled |
 | FR-3 Three-state name match | matching.py | | out of scope |
-| FR-4 Score + denominator on date | scores.py | tests/test_fr4_scores.py | passing || FR-5 Growth view | growth.py | | not started |
+| FR-4 Score + denominator on date | scores.py | tests/test_fr4_scores.py | passing |
+| FR-5 Growth view | growth.py | tests/test_fr5_growth.py | passing |
 | FR-6 Cited candidate evidence | evidence.py, tagging.py | | out of scope |
 | FR-7 Approval gate | approval.py | | not started — gates unconfirmed AI skill tags (changed from name matches; FR-3 out) |
 | NFR-1 Access control (partial) | app.py | | not started |
