@@ -4,6 +4,7 @@ NFR-2: the model never sees a student name. Every roster name in the note is rep
 with a reference ID (e.g. "S1") before anything leaves the machine.
 Every tag the model suggests is stored as 'unconfirmed' until the teacher reviews it (FR-7).
 """
+import os
 import re
 
 SKILLS = [
@@ -34,24 +35,27 @@ def build_prompt(note_text, student_ref):
 
 
 def parse_skills(reply):
-    """Keep only skills from the allowed list; anything else the model says is dropped."""
-    found = [part.strip().lower() for part in reply.split(",")]
-    return [skill for skill in SKILLS if skill in found]
+    """Keep only skills from the allowed list; anything else the model says is dropped.
+
+    Matches whole phrases anywhere in the reply, so "Counting." or "**counting**" still count.
+    """
+    reply = reply.lower()
+    return [skill for skill in SKILLS if re.search(rf"\b{re.escape(skill)}\b", reply)]
 
 
-def call_claude(prompt):
-    import anthropic  # imported here so tests never need an API key
+def call_gemini(prompt):
+    from google import genai  # imported here so tests never need an API key
+    from google.genai import types
 
-    client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-    message = client.messages.create(
-        model="claude-haiku-5-5",
-        max_tokens=100,
-        messages=[{"role": "user", "content": prompt}],
+    client = genai.Client(http_options=types.HttpOptions(timeout=30_000))  # 30 s, in ms
+    response = client.models.generate_content(
+        model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+        contents=prompt,
     )
-    return message.content[0].text
+    return response.text or ""
 
 
-def tag_entry(conn, entry_id, model=call_claude):
+def tag_entry(conn, entry_id, model=call_gemini):
     note_text, student_id = conn.execute(
         """SELECT notes.text, entries.student_id
            FROM entries JOIN notes ON notes.id = entries.note_id

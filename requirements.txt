@@ -1,3 +1,4 @@
 streamlit
 pytest
-anthropic
+google-genai
+python-dotenv

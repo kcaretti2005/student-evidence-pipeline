@@ -78,3 +78,10 @@ def test_original_note_is_never_changed_by_deidentifying(conn):
 
 def test_deidentify_does_not_touch_longer_words():
     assert deidentify("Ava read Avalon", [(1, "Ava")]) == "S1 read Avalon"
+
+
+
+@pytest.mark.parametrize("reply", ["Counting.", "**counting**", "Counting\n", "- counting"])
+def test_formatting_around_a_skill_does_not_hide_it(reply):
+    # Found in live testing: Gemini's reply for "Ava counted to 20" produced zero tags.
+    assert parse_skills(reply) == ["counting"]

@@ -9,8 +9,8 @@
 | FR-5 Growth view | growth.py | tests/test_fr5_growth.py | passing |
 | FR-6 Cited candidate evidence | evidence.py, tagging.py | | out of scope |
 | FR-7 Approval gate | approval.py | tests/test_fr7_approval.py | passing — gates unconfirmed AI skill tags (changed from name matches; FR-3 out) |
-| NFR-1 Access control (partial) | app.py | | not started |
+| NFR-1 Access control (partial) | access.py, app.py | tests/test_nfr1_access.py | passing — passcode from .env, fail-closed, every attempt logged; single shared passcode, no per-user accounts |
 | NFR-2 No names sent to AI | tagging.py | tests/test_nfr2_tagging.py | passing — verified with a fake model that records the prompt |
-| NFR-4 Evidence traceable | evidence.py | | not started |
-| NFR-5 Match + review state visible | app.py | | not started |
+| NFR-4 Evidence traceable | split.py, app.py | tests/test_fr2_split.py | partial — every entry and tag links to its source note #; FR-6 citations out of scope |
+| NFR-5 Match + review state visible | app.py | manual (screenshots in docs/screenshots) | passing — each AI tag shows unconfirmed / confirmed / rejected |
 | NFR-10 Persist before acknowledging | capture.py | | out of scope |

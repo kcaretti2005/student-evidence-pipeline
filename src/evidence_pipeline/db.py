@@ -52,6 +52,13 @@ def init_db(conn):
             approved_by  TEXT NOT NULL,
             approved_at  TEXT NOT NULL
         );
+        
+        -- NFR-1: every sign-in attempt, allowed or refused.
+        CREATE TABLE IF NOT EXISTS access_log (
+            id          INTEGER PRIMARY KEY,
+            attempted_at TEXT NOT NULL,
+            allowed     INTEGER NOT NULL
+        );
     """)
 
 
